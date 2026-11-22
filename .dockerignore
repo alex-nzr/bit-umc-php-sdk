@@ -1,0 +1,7 @@
+# Only the Dockerfile is needed to build the PHP development image.
+# SDK source files are bind-mounted at runtime, not copied into the image.
+# Never send .ai/creds, .env or other project files to BuildKit.
+**
+!docker/
+!docker/php/
+!docker/php/Dockerfile

@@ -1,0 +1,18 @@
+name: bit-umc-php-sdk
+
+services:
+  php:
+    image: local/bit-umc-php-sdk-php:8.4-soap-dev
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+    working_dir: /workspace
+    volumes:
+      - type: bind
+        source: .
+        target: /workspace
+    # Hide local AI credentials from processes inside the PHP container.
+    tmpfs:
+      - /workspace/.ai
+    init: true
+    command: ["sleep", "infinity"]

@@ -1,15 +1,28 @@
-# dependencies
+# Composer dependencies
 /vendor/
+
+# SDK library: lockfile is local
 /composer.lock
 
-# production
-*/**/build/
-*/**/dist/
-
-# misc
+# IDE
 /.idea/
-/log/
+
+# OpenServer (legacy configuration)
 /.osp/
-/.phpunit.cache/test-results
-/.ai
+
+# Logs, tests and static analysis
+/log/
+/.phpunit.cache/
+/.phpunit.result.cache
+/coverage/
+build/
+dist/
+
+# Local environment and secrets
+/.env
+/.env.*
+!/.env.example
+
+# Local AI configuration and credentials
+/.ai/
 /AGENTS.md
