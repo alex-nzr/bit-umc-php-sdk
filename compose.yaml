@@ -6,6 +6,9 @@ services:
     build:
       context: .
       dockerfile: docker/php/Dockerfile
+    user: "${BIT_UMC_DOCKER_USER:-1000:1000}"
+    environment:
+      HOME: /tmp
     working_dir: /workspace
     volumes:
       - type: bind

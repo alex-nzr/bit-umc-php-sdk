@@ -26,3 +26,5 @@ dist/
 # Local AI configuration and credentials
 /.ai/
 /AGENTS.md
+
+*:Zone.Identifier

@@ -310,9 +310,10 @@ Unit-тесты не подключаются к 1С. Они использую�
 
 Это означает, что тесты детерминированы и быстры, поведение парсера проверяется на реальных ответах, а учётные данные не требуются.
 
-Запуск unit-тестов:
+Команда для запуска unit-тестов из корня проекта в Ubuntu. Настройка окружения описана в [руководстве по Docker](docs/development/docker.md).
+
 ```bash
-vendor/bin/phpunit --testsuite unit
+docker compose run --rm php php vendor/bin/phpunit --testsuite unit
 ```
 
 ### Как обновить fixtures из реальной 1С
@@ -326,14 +327,13 @@ vendor/bin/phpunit --testsuite unit
 - `BIT_UMC_TEST_LOGIN`
 - `BIT_UMC_TEST_PASSWORD`
 
-Пример для PowerShell:
-```powershell
-$env:BIT_UMC_TEST_PROTOCOL='HTTP'
-$env:BIT_UMC_TEST_HOST='example.com'
-$env:BIT_UMC_TEST_BASE_NAME='umc'
-$env:BIT_UMC_TEST_LOGIN='login'
-$env:BIT_UMC_TEST_PASSWORD='password'
-php tests/Tools/CaptureSoapFixtures.php
+Из Ubuntu передайте экспортированные переменные в сервис `php`.
+
+```bash
+docker compose run --rm \
+  -e BIT_UMC_TEST_PROTOCOL -e BIT_UMC_TEST_HOST -e BIT_UMC_TEST_BASE_NAME \
+  -e BIT_UMC_TEST_LOGIN -e BIT_UMC_TEST_PASSWORD \
+  php php tests/Tools/CaptureSoapFixtures.php
 ```
 
 ### Как запустить интеграционные тесты против реальной 1С
@@ -343,19 +343,19 @@ php tests/Tools/CaptureSoapFixtures.php
 - `BIT_UMC_RUN_INTEGRATION_TESTS=1`
 - `BIT_UMC_TEST_PROTOCOL=HTTP` or `HTTPS`
 - `BIT_UMC_TEST_HOST`
+- `BIT_UMC_TEST_PORT` для streaming-тестов, если порт задан отдельно от хоста
 - `BIT_UMC_TEST_BASE_NAME`
 - `BIT_UMC_TEST_LOGIN`
 - `BIT_UMC_TEST_PASSWORD`
 
-Example PowerShell:
-```powershell
-$env:BIT_UMC_RUN_INTEGRATION_TESTS='1'
-$env:BIT_UMC_TEST_PROTOCOL='HTTP'
-$env:BIT_UMC_TEST_HOST='example.com'
-$env:BIT_UMC_TEST_BASE_NAME='umc'
-$env:BIT_UMC_TEST_LOGIN='login'
-$env:BIT_UMC_TEST_PASSWORD='password'
-vendor/bin/phpunit --testsuite integration
+Из Ubuntu передайте экспортированные переменные в сервис `php`.
+
+```bash
+docker compose run --rm \
+  -e BIT_UMC_RUN_INTEGRATION_TESTS -e BIT_UMC_TEST_PROTOCOL -e BIT_UMC_TEST_HOST \
+  -e BIT_UMC_TEST_PORT -e BIT_UMC_TEST_BASE_NAME -e BIT_UMC_TEST_LOGIN \
+  -e BIT_UMC_TEST_PASSWORD \
+  php php vendor/bin/phpunit --testsuite integration
 ```
 
 Важно:

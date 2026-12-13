@@ -2,13 +2,16 @@
 
 Проект: `bit-umc-php-sdk`; сервис Compose: `php`.
 
-Это окружение для **CLI PHP 8.4**, Composer, PHPUnit и PHPStan. Веб-сервер и БД не требуются. Исходники остаются на диске Windows и монтируются в `/workspace`.
+Сервис `php` предоставляет CLI PHP 8.4, Composer, PHPUnit и PHPStan. Репозиторий находится в файловой системе Ubuntu 24.04 (WSL 2) и монтируется в `/workspace`.
 
 ## Первый запуск
 
-Из корня репозитория в PowerShell:
+В Docker Desktop включи интеграцию WSL для `Ubuntu-24.04`. Выполни команды из корня репозитория в терминале Ubuntu.
 
-```powershell
+Процессы в контейнере по умолчанию используют UID/GID `1000:1000`, чтобы Composer и инструменты проверки могли записывать файлы в проект. Если `id -u` или `id -g` показывают другие значения, задай `export BIT_UMC_DOCKER_USER="$(id -u):$(id -g)"` перед запуском Compose.
+
+```bash
+docker version
 docker compose config --quiet
 docker compose build
 docker compose run --rm php php -v
@@ -18,7 +21,7 @@ docker compose run --rm php composer check-platform-reqs
 
 ## Тесты и анализ
 
-```powershell
+```bash
 docker compose run --rm php php vendor/bin/phpunit --testsuite unit
 docker compose run --rm php php vendor/bin/phpstan analyse --no-progress
 ```
@@ -27,15 +30,15 @@ Unit-тесты с fixtures не обращаются к реальной 1С. �
 
 ## Постоянно работающий контейнер
 
-Если PhpStorm настроен на `docker compose exec`:
+Если интерпретатор PhpStorm использует `docker compose exec`, сначала запусти сервис.
 
-```powershell
+```bash
 docker compose up -d
 docker compose exec php php -v
 docker compose stop
 ```
 
-Для CLI-интерпретатора PhpStorm используй Compose-сервис `php`, PHP executable `php` и сопоставление корня проекта с `/workspace`.
+В PhpStorm открой корень проекта из файловой системы WSL. Для CLI-интерпретатора укажи `compose.yaml`, сервис `php`, PHP executable `php` и сопоставление корня проекта с `/workspace`.
 
 ## Файлы и секреты
 
@@ -43,4 +46,4 @@ docker compose stop
 - `.dockerignore` допускает в контекст сборки только `docker/php/Dockerfile`.
 - При запуске исходники доступны через bind mount, а каталог `/workspace/.ai` скрыт tmpfs-монтированием.
 - `.dockerignore` **не** ограничивает видимость bind mount, поэтому не храните секреты в других доступных контейнеру папках.
-- Пример `host: localhost` внутри контейнера относится к самому контейнеру, а не к Windows. Для сервисов на хосте Docker Desktop при необходимости можно использовать `host.docker.internal`.
+- В контейнере `localhost` указывает на сам контейнер. Для сервиса на хосте Docker Desktop можно использовать `host.docker.internal`.
