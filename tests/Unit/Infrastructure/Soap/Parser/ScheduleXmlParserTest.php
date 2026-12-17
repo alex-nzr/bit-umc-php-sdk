@@ -61,14 +61,25 @@ final class ScheduleXmlParserTest extends TestCase
         self::assertSame([], $busyPeriodRecord['formattedSlots']);
     }
 
-    public function testParseAggregatesIteratorToLegacyFormat(): void
+    public function testAggregatesAllPeriodsOnTheSameDate(): void
     {
         $parser = new ScheduleXmlParser();
-        $fromString = $parser->parse(self::customScheduleXml());
+        $fromString = $parser->parse(FixtureHelper::read('tests/Fixtures/soap/schedule/success.xml'));
         $fromFile = $parser->parseFile(dirname(__DIR__, 4) . '/Fixtures/soap/schedule/success.xml');
 
-        self::assertSame($fromString, $parser->parse(self::customScheduleXml()));
-        self::assertNotEmpty($fromFile);
+        self::assertSame($fromString, $fromFile);
+
+        $clinic = current($fromFile);
+        $specialty = current($clinic);
+        $employee = current($specialty);
+        $timetable = $employee['timetable'];
+        $date = '05-04-2026';
+
+        self::assertSame(['09:00', '10:00', '17:20'], array_column($timetable['free'][$date], 'formattedTimeBegin'));
+        self::assertSame(['09:30', '17:00'], array_column($timetable['busy'][$date], 'formattedTimeBegin'));
+        $formatted = $timetable['freeFormatted'][$date];
+        self::assertCount(45, $formatted);
+        self::assertSame(['09:00', '10:00', '17:20'], array_column([$formatted[0], $formatted[2], $formatted[30]], 'formattedTimeBegin'));
     }
 
     public function testThrowsRemoteServiceExceptionBeforeYieldingScheduleRecords(): void

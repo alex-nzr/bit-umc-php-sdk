@@ -285,21 +285,23 @@ final class ScheduleXmlParser extends AbstractSoapXmlParser
                 continue;
             }
 
-            $existing = $employee['timetable'];
+            $employee['timetable'] = [
+                'free' => $employee['timetable']['free'],
+                'busy' => $employee['timetable']['busy'],
+                'freeFormatted' => $employee['timetable']['freeFormatted'],
+            ];
+
+            $periodsByType = [$record['timeType'] => $record['period']];
             if ($record['timeType'] === 'free') {
-                $employee['timetable'] = [
-                    'free' => array_merge($existing['free'], $record['period']),
-                    'busy' => $existing['busy'],
-                    'freeFormatted' => array_merge($existing['freeFormatted'], $record['formattedSlots']),
-                ];
+                $periodsByType['freeFormatted'] = $record['formattedSlots'];
             }
 
-            if ($record['timeType'] === 'busy') {
-                $employee['timetable'] = [
-                    'free' => $existing['free'],
-                    'busy' => array_merge($existing['busy'], $record['period']),
-                    'freeFormatted' => $existing['freeFormatted'],
-                ];
+            foreach ($periodsByType as $timeType => $periodsByDate) {
+                foreach ($periodsByDate as $date => $slots) {
+                    foreach ($slots as $slot) {
+                        $employee['timetable'][$timeType][$date][] = $slot;
+                    }
+                }
             }
 
             unset($employee);
